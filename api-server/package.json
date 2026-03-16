@@ -1,0 +1,22 @@
+{
+  "name": "api-server",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.2.1",
+    "i": "^0.3.7",
+    "ioredis": "^5.10.0",
+    "nanoid": "^5.1.6",
+    "npm": "^11.11.1",
+    "random-word-slugs": "^0.1.7",
+    "socket.io": "^4.8.3",
+    "unique-names-generator": "^4.7.1"
+  }
+}

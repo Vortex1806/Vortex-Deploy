@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Vortex Deploy</title>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#0f172a;
+    color:white;
+    padding:40px;
+}
+
+h1{
+    margin-bottom:20px;
+}
+
+input{
+    padding:10px;
+    width:400px;
+    border-radius:6px;
+    border:none;
+}
+
+button{
+    padding:10px 20px;
+    margin-left:10px;
+    border:none;
+    border-radius:6px;
+    background:#22c55e;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#16a34a;
+}
+
+#url{
+    margin-top:20px;
+}
+
+#logs{
+    margin-top:20px;
+    height:400px;
+    overflow:auto;
+    background:black;
+    color:#00ff00;
+    padding:15px;
+    border-radius:8px;
+    font-family: monospace;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🚀 Vortex Deploy</h1>
+
+<input id="git" placeholder="Enter Git Repository URL"/>
+<button onclick="deploy()">Deploy</button>
+
+<h3 id="url"></h3>
+
+<pre id="logs"></pre>
+
+<script>
+
+let slug = ""
+
+const socket = io()
+
+async function deploy(){
+
+    const gitUrl = document.getElementById("git").value
+
+    if(!gitUrl){
+        alert("Please enter a git repository URL")
+        return
+    }
+
+    const res = await fetch("/deploy",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+            gitUrl,
+            slug
+        })
+    })
+
+    const data = await res.json()
+
+    slug = data.slug
+
+    document.getElementById("url").innerHTML =
+    `<a href="${data.url}" target="_blank" style="color:#38bdf8">${data.url}</a>`
+
+    document.getElementById("logs").innerText = ""
+
+    socket.emit("subscribe",slug)
+
+}
+
+socket.on("log",(message)=>{
+
+    const logs = document.getElementById("logs")
+
+    logs.innerText += message
+
+    logs.scrollTop = logs.scrollHeight
+
+})
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,68 @@
+# version: "3.8"
+
+# services:
+
+#   builder:
+#     build:
+#       context: ./build-server
+#       dockerfile: Dockerfile
+#     container_name: vortex-builder
+#     environment:
+#       GIT_REPOSITORY_URL: https://github.com/piyushgarg-dev/piyush-vite-app
+#       PROJECT_ID: test-project
+#     volumes:
+#       - deployments:/home/app/deployments
+#     restart: "no"
+
+#   proxy:
+#     build:
+#       context: ./reverse-proxy
+#       dockerfile: Dockerfile
+#     container_name: vortex-proxy
+#     ports:
+#       - "8000:8000"
+#     volumes:
+#       - deployments:/var/www/deployments
+#     restart: unless-stopped
+
+# volumes:
+#   deployments:
+
+version: "3.8"
+
+services:
+
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./api-server
+      dockerfile: Dockerfile
+    container_name: vortex-api
+    ports:
+      - "9000:9000"
+    depends_on:
+      - redis
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/www/deployments:/home/app/deployments
+    restart: unless-stopped
+
+  proxy:
+    build:
+      context: ./reverse-proxy
+      dockerfile: Dockerfile
+    container_name: vortex-proxy
+    ports:
+      - "8000:8000"
+    volumes:
+      - /var/www/deployments:/home/app/deployments
+    restart: unless-stopped
+
+volumes:
+  deployments:
